@@ -149,5 +149,14 @@ public class ProductDAO {
         p.setCreatedAt(rs.getTimestamp("created_at"));
         return p;
     }
+    public int getQuantityById(long productId) throws SQLException {
+        try (Connection conn = DatabaseConfig.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT quantity FROM products WHERE product_id = ?")) {
+            ps.setLong(1, productId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt("quantity") : -1;
+            }
+        }
+    }
 
 }

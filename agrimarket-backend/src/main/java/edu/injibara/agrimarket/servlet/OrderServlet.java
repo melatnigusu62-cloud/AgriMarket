@@ -12,10 +12,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Map;
+import edu.injibara.agrimarket.dao.ProductDAO;
+import edu.injibara.agrimarket.network.udp.MarketAlertUDPServer;
+import edu.injibara.agrimarket.network.udp.UDPBroadcaster;
 
 @WebServlet("/api/orders")
 public class OrderServlet extends BaseJsonServlet {
     private final OrderDAO orderDAO = new OrderDAO();
+    private final ProductDAO productDAO = new ProductDAO();
     private final NotificationDAO notificationDAO = new NotificationDAO();
     private static class CreatePayload { long buyerId, productId; int quantity; String notes; }
     private static class StatusPayload { long orderId; String status; }
@@ -48,11 +52,25 @@ public class OrderServlet extends BaseJsonServlet {
         try {
             Order created = orderDAO.createOrder(body.buyerId, body.productId, body.quantity, body.notes);
             notificationDAO.create(
+
                     created.getSellerId(),
                     created.getOrderId(),
                     "New purchase request #" + created.getOrderId() + " for " + created.getQuantity() + " x " + created.getProductName(),
                     "TCP"
             );
+            int remainingStock = productDAO.getQuantityById(created.getProductId());
+            if (remainingStock == 0) {
+                notificationDAO.create(
+                        created.getSellerId(),
+                        created.getOrderId(),
+                        "OUT OF STOCK ALERT: \"" + created.getProductName() + "\" has reached 0 remaining. Please restock.",
+                        "SYSTEM"
+                );
+                TCPOrderNotifier.notifyOrderEvent("localhost", OrderNotificationTCPServer.PORT,
+                        "STOCK_FINISHED|product=" + created.getProductName() + "|sellerId=" + created.getSellerId());
+                UDPBroadcaster.broadcastAlert("localhost", MarketAlertUDPServer.PORT,
+                        "OUT_OF_STOCK|" + created.getProductName());
+            }
             boolean tcpSent = TCPOrderNotifier.notifyOrderEvent("localhost", OrderNotificationTCPServer.PORT,
                     "ORDER_CREATED|orderId=" + created.getOrderId() + "|product=" + created.getProductName() + "|qty=" + created.getQuantity());
             writeJson(resp, HttpServletResponse.SC_CREATED, Map.of("order", created, "tcpNotified", tcpSent));

@@ -1,16 +1,22 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import  { api } from './api/client';
+import { api } from './api/client';
 import type { AppNotification, Category, Order, OrderStatus, Product, ReportSummary, User, UserRole } from './types/models';
 
-type Tab = 'market' | 'orders' | 'notifications' | 'seller' | 'admin' | 'auth';
+type Page = 'overview' | 'market' | 'orders' | 'notifications' | 'seller' | 'admin';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
-  const [tab, setTab] = useState<Tab>('market');
-  const [message, setMessage] = useState('');
+  const [page, setPage] = useState<Page>('overview');
+  const [toast, setToast] = useState<{ text: string; kind: 'ok' | 'err' | 'info' } | null>(null);
+
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authForm, setAuthForm] = useState({
+    name: '', email: '', password: '', phone: '', role: 'BUYER' as UserRole, location: 'Injibara',
+  });
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [usersList, setUsersList] = useState<User[]>([]);
@@ -20,12 +26,6 @@ export default function App() {
   const [categoryId, setCategoryId] = useState('');
   const [location, setLocation] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
-
-  const [isRegister, setIsRegister] = useState(false);
-  const [authForm, setAuthForm] = useState({
-    name: '', email: 'dawit.buyer@agrimarket.edu.et', password: 'buyer123',
-    phone: '', role: 'BUYER' as UserRole, location: 'Injibara',
-  });
 
   const [orderQty, setOrderQty] = useState<Record<number, number>>({});
   const [orderNotes, setOrderNotes] = useState<Record<number, string>>({});
@@ -37,74 +37,109 @@ export default function App() {
   });
   const [newCategory, setNewCategory] = useState({ name: '', description: '' });
 
+  const notify = (text: string, kind: 'ok' | 'err' | 'info' = 'info') => setToast({ text, kind });
+
   const loadMarketplace = async () => {
     try {
-      const [cats, prods] = await Promise.all([
+      const [cats, prods, allProds] = await Promise.all([
         api.getCategories(),
         api.getProducts({ q, categoryId, location, maxPrice }),
+        api.getProducts({}),
       ]);
       setCategories(cats);
       setProducts(prods);
+      setAllProducts(allProds);
     } catch (err) {
-      setMessage(`Backend error: ${(err as Error).message}`);
+      notify(`Backend error: ${(err as Error).message}`, 'err');
     }
   };
 
-  const loadUserWorkspace = async (currentUser: User | null) => {
-    if (!currentUser) return;
+  const loadWorkspace = async (activeUser: User) => {
     try {
-      const [orderData, notifData] = await Promise.all([
-        currentUser.role === 'SELLER' ? api.getOrders({ sellerId: currentUser.userId })
-        : currentUser.role === 'BUYER' ? api.getOrders({ buyerId: currentUser.userId })
-        : api.getOrders({}),
-        api.getNotifications(currentUser.userId),
+      const [cats, prods, allProds, orderData, notifData] = await Promise.all([
+        api.getCategories(),
+        api.getProducts({ q, categoryId, location, maxPrice }),
+        api.getProducts({}),
+        activeUser.role === 'SELLER' ? api.getOrders({ sellerId: activeUser.userId })
+          : activeUser.role === 'BUYER' ? api.getOrders({ buyerId: activeUser.userId })
+          : api.getOrders({}),
+        api.getNotifications(activeUser.userId),
       ]);
+      setCategories(cats);
+      setProducts(prods);
+      setAllProducts(allProds);
       setOrders(orderData);
       setNotifications(notifData);
-      if (currentUser.role === 'ADMIN') {
+      if (activeUser.role === 'ADMIN') {
         setUsersList(await api.getUsers());
       }
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
-  useEffect(() => { loadMarketplace(); }, []);
-  useEffect(() => { loadUserWorkspace(user); }, [user]);
+  useEffect(() => {
+    if (user) {
+      loadWorkspace(user);
+    }
+  }, [user]);
+
+  const fillDemo = (role: UserRole) => {
+    setAuthMode('login');
+    if (role === 'BUYER') setAuthForm({ ...authForm, email: 'dawit.buyer@agrimarket.edu.et', password: 'buyer123' });
+    if (role === 'SELLER') setAuthForm({ ...authForm, email: 'abebe.seller@agrimarket.edu.et', password: 'seller123' });
+    if (role === 'ADMIN') setAuthForm({ ...authForm, email: 'admin@agrimarket.edu.et', password: 'admin123' });
+  };
 
   const handleAuthSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setMessage('');
+    setToast(null);
     try {
-      if (isRegister) {
+      if (authMode === 'register') {
         const created = await api.register(authForm);
         setUser(created);
-        setMessage(`Registered as ${created.name} (${created.role}).`);
+        setPage('overview');
+        notify(`Welcome, ${created.name}! Your ${created.role} account is ready.`, 'ok');
       } else {
         const res = await api.login(authForm.email, authForm.password);
         setUser(res.user);
-        setMessage(`Signed in as ${res.user.name} (${res.user.role}).`);
+        setPage('overview');
+        notify(`Signed in as ${res.user.name}.`, 'ok');
       }
-      setTab('market');
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
+  const handleSignOut = () => {
+    setUser(null);
+    setOrders([]);
+    setNotifications([]);
+    setReport(null);
+    setToast(null);
+    setPage('overview');
+  };
+
+  const setProductQty = (productId: number, maxStock: number, nextVal: number) => {
+    const safe = Math.max(1, Math.min(maxStock, nextVal));
+    setOrderQty({ ...orderQty, [productId]: safe });
+  };
+
   const handleSubmitOrder = async (product: Product) => {
-    if (!user) { setTab('auth'); setMessage('Please sign in as a Buyer first.'); return; }
+    if (!user) return;
+    const quantity = orderQty[product.productId] ?? 1;
     try {
       const res = await api.createOrder({
         buyerId: user.userId,
         productId: product.productId,
-        quantity: orderQty[product.productId] || 1,
+        quantity,
         notes: orderNotes[product.productId] || '',
       });
-      setMessage(`Order #${res.order.orderId} submitted! TCP notified: ${res.tcpNotified ? 'Yes' : 'TCP offline'}.`);
-      await loadMarketplace();
-      await loadUserWorkspace(user);
+      setOrderNotes({ ...orderNotes, [product.productId]: '' });
+      notify(`Order #${res.order.orderId} submitted! TCP alert: ${res.tcpNotified ? 'Delivered' : 'TCP offline'}.`, 'ok');
+      await loadWorkspace(user);
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
@@ -116,6 +151,17 @@ export default function App() {
   const handleSaveProduct = async (e: FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    const priceNum = Number(productForm.price);
+    const qtyNum = Number(productForm.quantity);
+    if (Number.isNaN(priceNum) || priceNum <= 0) {
+      notify('Price must be greater than 0 ETB.', 'err');
+      return;
+    }
+    if (Number.isNaN(qtyNum) || qtyNum < 0) {
+      notify('Quantity cannot be negative.', 'err');
+      return;
+    }
+
     try {
       if (editingProductId) {
         await api.updateProduct({
@@ -123,29 +169,29 @@ export default function App() {
           categoryId: Number(productForm.categoryId),
           productName: productForm.productName,
           description: productForm.description,
-          price: Number(productForm.price),
-          quantity: Number(productForm.quantity),
+          price: priceNum,
+          quantity: qtyNum,
           unit: productForm.unit,
           location: productForm.location,
         });
-        setMessage(`Updated "${productForm.productName}" (UDP price alert sent).`);
+        notify(`Updated "${productForm.productName}" (UDP alert broadcast).`, 'ok');
       } else {
         const created = await api.createProduct({
           sellerId: user.userId,
           categoryId: Number(productForm.categoryId),
           productName: productForm.productName,
           description: productForm.description,
-          price: Number(productForm.price),
-          quantity: Number(productForm.quantity),
+          price: priceNum,
+          quantity: qtyNum,
           unit: productForm.unit,
           location: productForm.location,
         });
-        setMessage(`Listed "${created.productName}" (UDP alert broadcast sent).`);
+        notify(`Published "${created.productName}" (UDP alert broadcast).`, 'ok');
       }
       resetProductForm();
-      await loadMarketplace();
+      await loadWorkspace(user);
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
@@ -160,151 +206,387 @@ export default function App() {
       unit: p.unit,
       location: p.location,
     });
+    setPage('seller');
   };
 
   const handleDeleteProduct = async (productId: number) => {
+    if (!user) return;
     try {
       await api.deleteProduct(productId);
-      setMessage(`Deleted product #${productId}.`);
-      await loadMarketplace();
+      notify(`Deleted product #${productId}.`, 'info');
+      await loadWorkspace(user);
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
   const handleStatusChange = async (orderId: number, status: OrderStatus) => {
+    if (!user) return;
     try {
       const res = await api.updateOrderStatus(orderId, status);
-      setMessage(`Order #${orderId} → ${status} (TCP notified: ${res.tcpNotified ? 'Yes' : 'Offline'}).`);
-      await loadUserWorkspace(user);
+      notify(`Order #${orderId} → ${status} (TCP: ${res.tcpNotified ? 'Delivered' : 'Offline'}).`, 'ok');
+      await loadWorkspace(user);
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
-  const handleMarkRead = async (notificationId: number) => {
+  const handleMarkRead = async (id: number) => {
+    if (!user) return;
     try {
-      await api.markNotificationRead(notificationId);
-      await loadUserWorkspace(user);
+      await api.markNotificationRead(id);
+      await loadWorkspace(user);
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
   const handleToggleUser = async (target: User) => {
+    if (!user) return;
     try {
       await api.toggleUserActive(target.userId, !target.active);
-      setMessage(`${target.name} is now ${!target.active ? 'Active' : 'Deactivated'}.`);
-      await loadUserWorkspace(user);
+      notify(`${target.name} is now ${!target.active ? 'Active' : 'Deactivated'}.`, 'info');
+      await loadWorkspace(user);
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
   const handleLoadReport = async () => {
     try {
       setReport(await api.getReportSummary());
-      setMessage('Loaded report via Java RMI.');
+      notify('Marketplace report generated via Java RMI.', 'ok');
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
   const handleCreateCategory = async (e: FormEvent) => {
     e.preventDefault();
+    if (!user) return;
     try {
       await api.createCategory(newCategory.name, newCategory.description);
       setNewCategory({ name: '', description: '' });
-      await loadMarketplace();
-      setMessage('Category added.');
+      notify('Category added.', 'ok');
+      await loadWorkspace(user);
     } catch (err) {
-      setMessage((err as Error).message);
+      notify((err as Error).message, 'err');
     }
   };
 
+  if (!user) {
+    return (
+      <div className="auth-shell">
+        <div className="auth-card">
+          <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
+            <h1 style={{ margin: 0, fontSize: '1.65rem', color: 'var(--green-900)' }}>AgriMarket</h1>
+            <p style={{ margin: '0.3rem 0 0', fontSize: '0.9rem', color: 'var(--muted)' }}>
+              Injibara Agricultural Marketplace
+            </p>
+          </div>
+
+          <div className="auth-switch">
+            <button type="button" className={authMode === 'login' ? 'active' : ''} onClick={() => setAuthMode('login')}>
+              Sign In
+            </button>
+            <button type="button" className={authMode === 'register' ? 'active' : ''} onClick={() => setAuthMode('register')}>
+              Create Account
+            </button>
+          </div>
+
+          {toast && (
+            <div className={`toast ${toast.kind}`}>
+              <span>{toast.text}</span>
+              <button type="button" onClick={() => setToast(null)}>×</button>
+            </div>
+          )}
+
+          {authMode === 'login' && (
+            <div className="demo-box">
+              Quick Demo Fill:
+              <div className="demo-pills">
+                <button type="button" onClick={() => fillDemo('BUYER')}>Buyer</button>
+                <button type="button" onClick={() => fillDemo('SELLER')}>Seller</button>
+                <button type="button" onClick={() => fillDemo('ADMIN')}>Admin</button>
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={handleAuthSubmit}>
+            {authMode === 'register' && (
+              <>
+                <div className="field">
+                  <label>Full Name</label>
+                  <input required placeholder="e.g. Hana Tesfaye" value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} />
+                </div>
+                <div className="field">
+                  <label>Phone Number</label>
+                  <input required placeholder="+2519..." value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} />
+                </div>
+                <div className="field">
+                  <label>Role</label>
+                  <select value={authForm.role} onChange={(e) => setAuthForm({ ...authForm, role: e.target.value as UserRole })}>
+                    <option value="BUYER">Buyer</option>
+                    <option value="SELLER">Seller</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Location</label>
+                  <input placeholder="e.g. Injibara Town" value={authForm.location} onChange={(e) => setAuthForm({ ...authForm, location: e.target.value })} />
+                </div>
+              </>
+            )}
+
+            <div className="field">
+              <label>Email Address</label>
+              <input required type="email" placeholder="Enter your email" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} />
+            </div>
+
+            <div className="field">
+              <label>Password</label>
+              <input required type="password" placeholder="Enter password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} />
+            </div>
+
+            <button className="btn full" type="submit">
+              {authMode === 'login' ? 'Sign In' : 'Create Account'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const sellerProducts = products.filter((p) => p.sellerId === user?.userId);
+  const sellerProducts = products.filter((p) => p.sellerId === user.userId);
+  const pendingOrders = orders.filter((o) => o.status === 'PENDING').length;
+  const completedOrders = orders.filter((o) => o.status === 'COMPLETED').length;
+  const availableProductNames = Array.from(
+    new Set(allProducts.filter((p) => p.quantity > 0).map((p) => p.productName))
+  );
 
   return (
-    <div>
-      <header className="topbar">
+    <div className="app-shell">
+      <aside className="sidebar">
         <div>
-          <h1>AgriMarket — Injibara University</h1>
+          <div className="sidebar-brand">
+            <h2>AgriMarket</h2>
+            <small>Injibara University</small>
+          </div>
+
+          <nav className="nav-list">
+            <button className={`nav-item ${page === 'overview' ? 'active' : ''}`} onClick={() => setPage('overview')}>
+              <span>Dashboard</span>
+            </button>
+            <button className={`nav-item ${page === 'market' ? 'active' : ''}`} onClick={() => setPage('market')}>
+              <span>Marketplace</span>
+            </button>
+            <button className={`nav-item ${page === 'orders' ? 'active' : ''}`} onClick={() => setPage('orders')}>
+              <span>Orders</span>
+              {pendingOrders > 0 && <span className="nav-pill">{pendingOrders}</span>}
+            </button>
+            <button className={`nav-item ${page === 'notifications' ? 'active' : ''}`} onClick={() => setPage('notifications')}>
+              <span>Notifications</span>
+              {unreadCount > 0 && <span className="nav-pill">{unreadCount}</span>}
+            </button>
+            {user.role === 'SELLER' && (
+              <button className={`nav-item ${page === 'seller' ? 'active' : ''}`} onClick={() => setPage('seller')}>
+                <span>My Inventory</span>
+              </button>
+            )}
+            {user.role === 'ADMIN' && (
+              <button className={`nav-item ${page === 'admin' ? 'active' : ''}`} onClick={() => setPage('admin')}>
+                <span>Admin &amp; RMI</span>
+              </button>
+            )}
+          </nav>
         </div>
-        <div className="row-actions">
-          {user ? (
-            <>
-              <span className="badge">{user.name} · {user.role}</span>
-              <button className="btn secondary" onClick={() => { setUser(null); setOrders([]); setNotifications([]); }}>Sign Out</button>
-            </>
-          ) : (
-            <button className="btn warn" onClick={() => setTab('auth')}>Sign In / Register</button>
-          )}
+
+        <div className="profile-box">
+          <strong>{user.name}</strong>
+          <span>{user.role} · {user.location}</span>
+          <button className="btn secondary full" onClick={handleSignOut}>Sign Out</button>
         </div>
-      </header>
+      </aside>
 
-      <main className="container">
-        {message && <div className="alert">{message}</div>}
+      <main className="main-area">
+        {toast && (
+          <div className={`toast ${toast.kind}`}>
+            <span>{toast.text}</span>
+            <button type="button" onClick={() => setToast(null)}>×</button>
+          </div>
+        )}
 
-        <nav className="tabs">
-          <button className={`tab ${tab === 'market' ? 'active' : ''}`} onClick={() => setTab('market')}>Marketplace</button>
-          {user && <button className={`tab ${tab === 'orders' ? 'active' : ''}`} onClick={() => setTab('orders')}>Orders ({orders.length})</button>}
-          {user && <button className={`tab ${tab === 'notifications' ? 'active' : ''}`} onClick={() => setTab('notifications')}>Notifications ({unreadCount} unread)</button>}
-          {user?.role === 'SELLER' && <button className={`tab ${tab === 'seller' ? 'active' : ''}`} onClick={() => setTab('seller')}>Seller Inventory</button>}
-          {user?.role === 'ADMIN' && <button className={`tab ${tab === 'admin' ? 'active' : ''}`} onClick={() => setTab('admin')}>Admin &amp; RMI Reports</button>}
-          <button className={`tab ${tab === 'auth' ? 'active' : ''}`} onClick={() => setTab('auth')}>Account</button>
-        </nav>
-
-        {tab === 'market' && (
+        {page === 'overview' && (
           <>
+            <div className="page-header">
+              <div>
+                <h1>Welcome, {user.name}</h1>
+                <p>Here is a quick overview of your {user.role.toLowerCase()} workspace.</p>
+              </div>
+              <div className="row-actions">
+                {user.role === 'BUYER' && <button className="btn" onClick={() => setPage('market')}>Browse Marketplace</button>}
+                {user.role === 'SELLER' && <button className="btn" onClick={() => setPage('seller')}>+ Publish Product</button>}
+                {user.role === 'ADMIN' && <button className="btn" onClick={() => { setPage('admin'); handleLoadReport(); }}>Generate RMI Report</button>}
+              </div>
+            </div>
+
+            <section className="stats-grid">
+              <div className="stat-card">
+                <small>{user.role === 'SELLER' ? 'My Products' : 'Available Products'}</small>
+                <strong>{user.role === 'SELLER' ? sellerProducts.length : products.length}</strong>
+              </div>
+              <div className="stat-card">
+                <small>Pending Orders</small>
+                <strong>{pendingOrders}</strong>
+              </div>
+              <div className="stat-card">
+                <small>Completed Orders</small>
+                <strong>{completedOrders}</strong>
+              </div>
+              <div className="stat-card">
+                <small>Unread Alerts</small>
+                <strong>{unreadCount}</strong>
+              </div>
+            </section>
+
+            <section className="card">
+              <h3>Recent Orders</h3>
+              {orders.length === 0 ? (
+                <p style={{ color: 'var(--muted)' }}>No orders yet. Visit the Marketplace to get started.</p>
+              ) : (
+                <table>
+                  <thead><tr><th>Order</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {orders.slice(0, 5).map((o) => (
+                      <tr key={o.orderId}>
+                        <td>#{o.orderId}</td>
+                        <td>{o.productName}</td>
+                        <td>{o.quantity}</td>
+                        <td>{o.totalPrice} ETB</td>
+                        <td><span className={`badge status-${o.status}`}>{o.status}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          </>
+        )}
+
+        {page === 'market' && (
+          <>
+            <div className="page-header">
+              <div>
+                <h1>Agricultural Marketplace</h1>
+                <p>Search fresh produce from verified Injibara &amp; Awi Zone sellers.</p>
+              </div>
+            </div>
+
             <section className="card">
               <div className="filter-bar">
-                <input placeholder="Search product..." value={q} onChange={(e) => setQ(e.target.value)} />
+                <input
+                  list="available-products-list"
+                  placeholder="Search or choose available product..."
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                />
+                <datalist id="available-products-list">
+                  {availableProductNames.map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+                </datalist>
                 <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
                   <option value="">All Categories</option>
                   {categories.map((c) => <option key={c.categoryId} value={c.categoryId}>{c.categoryName}</option>)}
                 </select>
                 <input placeholder="Location (e.g. Injibara)" value={location} onChange={(e) => setLocation(e.target.value)} />
-                <input type="number" placeholder="Max price (ETB)" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
+                <input
+                  type="number" min="0" placeholder="Max price (ETB)"
+                  value={maxPrice}
+                  onKeyDown={(e) => ['-', 'e', 'E'].includes(e.key) && e.preventDefault()}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                />
                 <button className="btn" onClick={loadMarketplace}>Search &amp; Filter</button>
               </div>
             </section>
 
             <section className="grid">
-              {products.map((p) => (
-                <article key={p.productId} className="card">
-                  <span className="badge">{p.categoryName}</span>
-                  <h3>{p.productName}</h3>
-                  <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>{p.description}</p>
-                  <p><strong>{p.price} ETB</strong> / {p.unit} · Stock: {p.quantity} {p.unit}</p>
-                  <p style={{ fontSize: '0.88rem' }}>Seller: <strong>{p.sellerName}</strong> ({p.sellerPhone})<br />Location: {p.location}</p>
-                  {(!user || user.role === 'BUYER') && p.quantity > 0 && (
-                    <div style={{ display: 'grid', gap: '0.45rem', marginTop: '0.75rem' }}>
-                      <input type="number" min={1} max={p.quantity} value={orderQty[p.productId] ?? 1}
-                        onChange={(e) => setOrderQty({ ...orderQty, [p.productId]: Number(e.target.value) })} />
-                      <input placeholder="Pickup/delivery note..." value={orderNotes[p.productId] ?? ''}
-                        onChange={(e) => setOrderNotes({ ...orderNotes, [p.productId]: e.target.value })} />
-                      <button className="btn" onClick={() => handleSubmitOrder(p)}>Submit Purchase Request</button>
+              {products.map((p) => {
+                const qty = orderQty[p.productId] ?? 1;
+                return (
+                  <article key={p.productId} className={`card product-card ${p.quantity === 0 ? 'sold-out' : ''}`}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                        <span className="badge">{p.categoryName}</span>
+                        {p.quantity === 0 ? (
+                          <span className="stock-pill stock-out">SOLD OUT</span>
+                        ) : p.quantity <= 5 ? (
+                          <span className="stock-pill stock-low">Low Stock: {p.quantity}</span>
+                        ) : (
+                          <span className="stock-pill stock-ok">In Stock: {p.quantity} {p.unit}</span>
+                        )}
+                      </div>
+                      <h3 style={{ marginBottom: '0.35rem' }}>{p.productName}</h3>
+                      <p style={{ color: 'var(--muted)', fontSize: '0.88rem', minHeight: '2.4rem' }}>{p.description}</p>
+                      <p style={{ margin: '0.5rem 0' }}>
+                        <strong style={{ fontSize: '1.15rem', color: 'var(--green-700)' }}>{p.price} ETB</strong> / {p.unit}
+                      </p>
+                      <p style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+                        Seller: <strong>{p.sellerName}</strong> ({p.sellerPhone})<br />
+                        Location: {p.location}
+                      </p>
                     </div>
-                  )}
-                </article>
-              ))}
+
+                    {p.quantity === 0 ? (
+                      <div className="sold-out-banner">
+                        Out of Stock — Seller has been notified to restock
+                      </div>
+                    ) : (
+                      user.role === 'BUYER' && (
+                        <div style={{ display: 'grid', gap: '0.5rem', marginTop: '0.85rem' }}>
+                          <div className="qty-row">
+                            <button type="button" onClick={() => setProductQty(p.productId, p.quantity, qty - 1)}>-</button>
+                            <input
+                              type="number" min={1} max={p.quantity} value={qty}
+                              onKeyDown={(e) => ['-', 'e', 'E', '.'].includes(e.key) && e.preventDefault()}
+                              onChange={(e) => setProductQty(p.productId, p.quantity, Number(e.target.value) || 1)}
+                            />
+                            <button type="button" onClick={() => setProductQty(p.productId, p.quantity, qty + 1)}>+</button>
+                            <span style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>= {(qty * p.price).toFixed(0)} ETB</span>
+                          </div>
+                          <input
+                            placeholder="Pickup/delivery note..."
+                            value={orderNotes[p.productId] ?? ''}
+                            onChange={(e) => setOrderNotes({ ...orderNotes, [p.productId]: e.target.value })}
+                          />
+                          <button className="btn full" onClick={() => handleSubmitOrder(p)}>Submit Purchase Request</button>
+                        </div>
+                      )
+                    )}
+                  </article>
+                );
+              })}
             </section>
           </>
         )}
 
-        {tab === 'orders' && (
+        {page === 'orders' && (
           <section className="card">
-            <h2>{user?.role === 'SELLER' ? 'Incoming Purchase Requests' : 'Order History & Tracking'}</h2>
+            <h2>{user.role === 'SELLER' ? 'Incoming Purchase Requests' : 'Order History & Tracking'}</h2>
             <table>
-              <thead><tr><th>ID</th><th>Product</th><th>Buyer</th><th>Qty</th><th>Total (ETB)</th><th>Status</th><th>Actions</th></tr></thead>
+              <thead><tr><th>ID</th><th>Product</th><th>Buyer</th><th>Qty</th><th>Total (ETB)</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.orderId}>
-                    <td>#{o.orderId}</td><td>{o.productName}</td><td>{o.buyerName}</td><td>{o.quantity}</td><td>{o.totalPrice}</td>
+                    <td>#{o.orderId}</td>
+                    <td>{o.productName}</td>
+                    <td>{o.buyerName}</td>
+                    <td>{o.quantity}</td>
+                    <td>{o.totalPrice}</td>
+                    <td style={{ color: 'var(--muted)' }}>{o.notes || '—'}</td>
                     <td><span className={`badge status-${o.status}`}>{o.status}</span></td>
                     <td>
-                      {user?.role === 'SELLER' && (
+                      {user.role === 'SELLER' && (
                         <div className="row-actions">
                           <button className="btn" onClick={() => handleStatusChange(o.orderId, 'ACCEPTED')}>Accept</button>
                           <button className="btn warn" onClick={() => handleStatusChange(o.orderId, 'COMPLETED')}>Complete</button>
@@ -319,10 +601,10 @@ export default function App() {
           </section>
         )}
 
-        {tab === 'notifications' && (
+        {page === 'notifications' && (
           <section className="card">
             <h2>Order &amp; System Notifications</h2>
-            {notifications.length === 0 ? <p>No notifications yet.</p> : (
+            {notifications.length === 0 ? <p style={{ color: 'var(--muted)' }}>No notifications yet.</p> : (
               <table>
                 <thead><tr><th>Channel</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
@@ -331,9 +613,7 @@ export default function App() {
                       <td><span className="badge">{n.channel}</span></td>
                       <td>{n.message}</td>
                       <td>{n.read ? 'Read' : <strong>Unread</strong>}</td>
-                      <td>
-                        {!n.read && <button className="btn secondary" onClick={() => handleMarkRead(n.notificationId)}>Mark Read</button>}
-                      </td>
+                      <td>{!n.read && <button className="btn secondary" onClick={() => handleMarkRead(n.notificationId)}>Mark Read</button>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -342,20 +622,43 @@ export default function App() {
           </section>
         )}
 
-        {tab === 'seller' && user?.role === 'SELLER' && (
+        {page === 'seller' && user.role === 'SELLER' && (
           <div style={{ display: 'grid', gap: '1rem' }}>
             <section className="card">
-              <h2>{editingProductId ? `Edit Product #${editingProductId}` : 'Add New Agricultural Product'}</h2>
-              <form onSubmit={handleSaveProduct} style={{ display: 'grid', gap: '0.75rem', maxWidth: 520 }}>
-                <input required placeholder="Product Name" value={productForm.productName} onChange={(e) => setProductForm({ ...productForm, productName: e.target.value })} />
-                <select value={productForm.categoryId} onChange={(e) => setProductForm({ ...productForm, categoryId: e.target.value })}>
-                  {categories.map((c) => <option key={c.categoryId} value={c.categoryId}>{c.categoryName}</option>)}
-                </select>
-                <textarea placeholder="Description" value={productForm.description} onChange={(e) => setProductForm({ ...productForm, description: e.target.value })} />
-                <input required type="number" step="0.01" placeholder="Price (ETB)" value={productForm.price} onChange={(e) => setProductForm({ ...productForm, price: e.target.value })} />
-                <input required type="number" placeholder="Quantity" value={productForm.quantity} onChange={(e) => setProductForm({ ...productForm, quantity: e.target.value })} />
-                <input placeholder="Unit (kg, quintal)" value={productForm.unit} onChange={(e) => setProductForm({ ...productForm, unit: e.target.value })} />
-                <input placeholder="Location" value={productForm.location} onChange={(e) => setProductForm({ ...productForm, location: e.target.value })} />
+              <h2>{editingProductId ? `Edit Product #${editingProductId}` : 'Publish New Agricultural Product'}</h2>
+              <form onSubmit={handleSaveProduct} style={{ maxWidth: 520 }}>
+                <div className="field"><label>Product Name</label><input required value={productForm.productName} onChange={(e) => setProductForm({ ...productForm, productName: e.target.value })} /></div>
+                <div className="field">
+                  <label>Category</label>
+                  <select value={productForm.categoryId} onChange={(e) => setProductForm({ ...productForm, categoryId: e.target.value })}>
+                    {categories.map((c) => <option key={c.categoryId} value={c.categoryId}>{c.categoryName}</option>)}
+                  </select>
+                </div>
+                <div className="field"><label>Description</label><textarea value={productForm.description} onChange={(e) => setProductForm({ ...productForm, description: e.target.value })} /></div>
+                <div className="filter-bar">
+                  <div className="field">
+                    <label>Price (ETB)</label>
+                    <input
+                      required type="number" min="0.01" step="0.01"
+                      value={productForm.price}
+                      onKeyDown={(e) => ['-', 'e', 'E'].includes(e.key) && e.preventDefault()}
+                      onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Quantity</label>
+                    <input
+                      required type="number" min="0" step="1"
+                      value={productForm.quantity}
+                      onKeyDown={(e) => ['-', 'e', 'E', '.'].includes(e.key) && e.preventDefault()}
+                      onChange={(e) => setProductForm({ ...productForm, quantity: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <div className="filter-bar">
+                  <div className="field"><label>Unit</label><input value={productForm.unit} onChange={(e) => setProductForm({ ...productForm, unit: e.target.value })} /></div>
+                  <div className="field"><label>Location</label><input value={productForm.location} onChange={(e) => setProductForm({ ...productForm, location: e.target.value })} /></div>
+                </div>
                 <div className="row-actions">
                   <button className="btn" type="submit">{editingProductId ? 'Save Changes (UDP Alert)' : 'Publish Product (UDP Alert)'}</button>
                   {editingProductId && <button className="btn secondary" type="button" onClick={resetProductForm}>Cancel</button>}
@@ -372,7 +675,15 @@ export default function App() {
                     <tr key={p.productId}>
                       <td>{p.productName}</td>
                       <td>{p.price} ETB/{p.unit}</td>
-                      <td>{p.quantity}</td>
+                      <td>
+                        {p.quantity === 0 ? (
+                          <span className="stock-pill stock-out">OUT OF STOCK</span>
+                        ) : p.quantity <= 5 ? (
+                          <span className="stock-pill stock-low">Low: {p.quantity}</span>
+                        ) : (
+                          <span className="stock-pill stock-ok">{p.quantity} {p.unit}</span>
+                        )}
+                      </td>
                       <td>{p.location}</td>
                       <td className="row-actions">
                         <button className="btn secondary" onClick={() => handleEditClick(p)}>Edit</button>
@@ -386,28 +697,29 @@ export default function App() {
           </div>
         )}
 
-        {tab === 'admin' && user?.role === 'ADMIN' && (
+        {page === 'admin' && user.role === 'ADMIN' && (
           <div style={{ display: 'grid', gap: '1rem' }}>
             <div className="grid">
               <section className="card">
                 <h2>RMI Marketplace Report</h2>
                 <div className="row-actions" style={{ marginBottom: '1rem' }}>
                   <button className="btn" onClick={handleLoadReport}>Generate via RMI</button>
-                  <a className="btn secondary" href={api.reportCsvUrl()} style={{ textDecoration: 'none', padding: '0.55rem 1rem', borderRadius: 8 }}>Export CSV</a>
+                  <a className="btn secondary" href={api.reportCsvUrl()} style={{ textDecoration: 'none' }}>Export CSV</a>
                 </div>
                 {report && (
                   <div>
                     <p>Users: <strong>{report.totalUsers}</strong> · Products: <strong>{report.totalProducts}</strong> · Orders: <strong>{report.totalOrders}</strong></p>
-                    <p>Total Order Value: <strong>{report.totalOrderValue} ETB</strong></p>
+                    <p>Total Value: <strong>{report.totalOrderValue} ETB</strong></p>
                     <pre>{JSON.stringify(report.ordersByStatus, null, 2)}</pre>
                   </div>
                 )}
               </section>
+
               <section className="card">
                 <h2>Manage Categories</h2>
-                <form onSubmit={handleCreateCategory} style={{ display: 'grid', gap: '0.65rem' }}>
-                  <input required placeholder="Category Name" value={newCategory.name} onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })} />
-                  <input placeholder="Description" value={newCategory.description} onChange={(e) => setNewCategory({ ...newCategory, description: e.target.value })} />
+                <form onSubmit={handleCreateCategory}>
+                  <div className="field"><label>Category Name</label><input required value={newCategory.name} onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })} /></div>
+                  <div className="field"><label>Description</label><input value={newCategory.description} onChange={(e) => setNewCategory({ ...newCategory, description: e.target.value })} /></div>
                   <button className="btn" type="submit">Add Category</button>
                 </form>
               </section>
@@ -435,36 +747,6 @@ export default function App() {
               </table>
             </section>
           </div>
-        )}
-
-        {tab === 'auth' && (
-          <section className="card" style={{ maxWidth: 480 }}>
-            <h2>{isRegister ? 'Register Account' : 'Sign In'}</h2>
-            <p style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
-              Seeded accounts: <code>dawit.buyer@agrimarket.edu.et / buyer123</code>,{' '}
-              <code>abebe.seller@agrimarket.edu.et / seller123</code>,{' '}
-              <code>admin@agrimarket.edu.et / admin123</code>
-            </p>
-            <form onSubmit={handleAuthSubmit} style={{ display: 'grid', gap: '0.75rem' }}>
-              {isRegister && (
-                <>
-                  <input required placeholder="Full Name" value={authForm.name} onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })} />
-                  <input required placeholder="Phone (+251...)" value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} />
-                  <select value={authForm.role} onChange={(e) => setAuthForm({ ...authForm, role: e.target.value as UserRole })}>
-                    <option value="BUYER">Buyer</option>
-                    <option value="SELLER">Seller</option>
-                  </select>
-                  <input placeholder="Location" value={authForm.location} onChange={(e) => setAuthForm({ ...authForm, location: e.target.value })} />
-                </>
-              )}
-              <input required type="email" placeholder="Email" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} />
-              <input required type="password" placeholder="Password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} />
-              <button className="btn" type="submit">{isRegister ? 'Register' : 'Sign In'}</button>
-            </form>
-            <button className="btn secondary" style={{ marginTop: '0.75rem' }} onClick={() => setIsRegister(!isRegister)}>
-              {isRegister ? 'Already have an account? Sign In' : 'Need an account? Register'}
-            </button>
-          </section>
         )}
       </main>
     </div>

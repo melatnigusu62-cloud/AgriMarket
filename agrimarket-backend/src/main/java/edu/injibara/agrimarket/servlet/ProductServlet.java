@@ -13,8 +13,8 @@ import java.sql.SQLException;
 import java.util.Map;
 
 @WebServlet("/api/products")
+
 public class ProductServlet extends BaseJsonServlet {
-    private final ProductDAO productDAO = new ProductDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -32,6 +32,14 @@ public class ProductServlet extends BaseJsonServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         Product p = readBody(req, Product.class);
+        if (p == null || p.getProductName() == null || p.getProductName().isBlank() || p.getPrice() == null) {
+            writeError(resp, HttpServletResponse.SC_BAD_REQUEST, "Product name and price are required.");
+            return;
+        }
+        if (p.getPrice().compareTo(BigDecimal.ZERO) <= 0 || p.getQuantity() < 0) {
+            writeError(resp, HttpServletResponse.SC_BAD_REQUEST, "Price must be greater than 0 and quantity cannot be negative.");
+            return;
+        }
         if (p == null || p.getProductName() == null || p.getPrice() == null) {
             writeError(resp, HttpServletResponse.SC_BAD_REQUEST, "productName, sellerId, categoryId, price, and quantity are required.");
             return;
@@ -49,6 +57,14 @@ public class ProductServlet extends BaseJsonServlet {
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         Product p = readBody(req, Product.class);
+        if (p == null || p.getProductId() <= 0 || p.getPrice() == null) {
+            writeError(resp, HttpServletResponse.SC_BAD_REQUEST, "Valid productId and price are required.");
+            return;
+        }
+        if (p.getPrice().compareTo(BigDecimal.ZERO) <= 0 || p.getQuantity() < 0) {
+            writeError(resp, HttpServletResponse.SC_BAD_REQUEST, "Price must be greater than 0 and quantity cannot be negative.");
+            return;
+        }
         if (p == null || p.getProductId() <= 0) {
             writeError(resp, HttpServletResponse.SC_BAD_REQUEST, "Valid productId is required.");
             return;
@@ -62,6 +78,7 @@ public class ProductServlet extends BaseJsonServlet {
             writeError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
         }
     }
+    private final ProductDAO productDAO = new ProductDAO();
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -72,6 +89,9 @@ public class ProductServlet extends BaseJsonServlet {
             writeJson(resp, deleted ? HttpServletResponse.SC_OK : HttpServletResponse.SC_NOT_FOUND, Map.of("deleted", deleted));
         } catch (SQLException e) {
             writeError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
+
+
         }
+
     }
 }
