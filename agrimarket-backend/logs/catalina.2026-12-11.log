@@ -1,0 +1,113 @@
+11-Dec-2026 13:38:27.311 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/10.1.62
+11-Dec-2026 13:38:27.319 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Nov 10 2026 14:07:24 UTC
+11-Dec-2026 13:38:27.320 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 10.1.62.0
+11-Dec-2026 13:38:27.320 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+11-Dec-2026 13:38:27.320 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+11-Dec-2026 13:38:27.321 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+11-Dec-2026 13:38:27.321 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Users\Green Arrow\.jdks\temurin-25.0.4.1
+11-Dec-2026 13:38:27.321 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           25.0.4.1+1-LTS
+11-Dec-2026 13:38:27.322 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+11-Dec-2026 13:38:27.322 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend
+11-Dec-2026 13:38:27.322 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\Green Arrow\Downloads\apache-tomcat-10.1.62-windows-x64\apache-tomcat-10.1.62
+11-Dec-2026 13:38:27.338 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+11-Dec-2026 13:38:27.338 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+11-Dec-2026 13:38:27.338 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+11-Dec-2026 13:38:27.338 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+11-Dec-2026 13:38:27.338 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+11-Dec-2026 13:38:27.339 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\Green Arrow\Downloads\apache-tomcat-10.1.62-windows-x64\apache-tomcat-10.1.62
+11-Dec-2026 13:38:27.339 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend
+11-Dec-2026 13:38:27.340 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\temp
+11-Dec-2026 13:38:27.340 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\conf\logging.properties
+11-Dec-2026 13:38:27.340 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+11-Dec-2026 13:38:27.340 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.3\lib\idea_rt.jar=55591
+11-Dec-2026 13:38:27.341 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dfile.encoding=UTF-8
+11-Dec-2026 13:38:27.341 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.stdout.encoding=UTF-8
+11-Dec-2026 13:38:27.341 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.stderr.encoding=UTF-8
+11-Dec-2026 13:38:27.359 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [2.0.17] using APR version [1.7.6].
+11-Dec-2026 13:38:27.423 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.5.9 29 Sep 2026]
+11-Dec-2026 13:38:28.036 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:38:28.067 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [1330] milliseconds
+11-Dec-2026 13:38:28.174 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+11-Dec-2026 13:38:28.175 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/10.1.62]
+11-Dec-2026 13:38:28.200 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\conf\Catalina\localhost\agrimarket-backend.xml]
+11-Dec-2026 13:38:30.618 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+11-Dec-2026 13:38:30.736 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\conf\Catalina\localhost\agrimarket-backend.xml] has finished in [2,530] ms
+11-Dec-2026 13:38:30.746 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:38:30.799 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [2729] milliseconds
+11-Dec-2026 13:38:42.641 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:38:42.682 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Stopping service [Catalina]
+11-Dec-2026 13:38:42.723 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:38:42.743 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:41:35.070 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/10.1.62
+11-Dec-2026 13:41:35.075 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Nov 10 2026 14:07:24 UTC
+11-Dec-2026 13:41:35.076 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 10.1.62.0
+11-Dec-2026 13:41:35.076 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+11-Dec-2026 13:41:35.076 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+11-Dec-2026 13:41:35.076 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+11-Dec-2026 13:41:35.077 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Users\Green Arrow\.jdks\temurin-25.0.4.1
+11-Dec-2026 13:41:35.077 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           25.0.4.1+1-LTS
+11-Dec-2026 13:41:35.077 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+11-Dec-2026 13:41:35.077 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend
+11-Dec-2026 13:41:35.077 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\Green Arrow\Downloads\apache-tomcat-10.1.62-windows-x64\apache-tomcat-10.1.62
+11-Dec-2026 13:41:35.091 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+11-Dec-2026 13:41:35.092 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+11-Dec-2026 13:41:35.092 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+11-Dec-2026 13:41:35.092 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+11-Dec-2026 13:41:35.092 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+11-Dec-2026 13:41:35.092 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\Green Arrow\Downloads\apache-tomcat-10.1.62-windows-x64\apache-tomcat-10.1.62
+11-Dec-2026 13:41:35.093 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend
+11-Dec-2026 13:41:35.093 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\temp
+11-Dec-2026 13:41:35.093 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\conf\logging.properties
+11-Dec-2026 13:41:35.093 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+11-Dec-2026 13:41:35.093 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.3\lib\idea_rt.jar=50327
+11-Dec-2026 13:41:35.094 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dfile.encoding=UTF-8
+11-Dec-2026 13:41:35.094 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.stdout.encoding=UTF-8
+11-Dec-2026 13:41:35.094 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.stderr.encoding=UTF-8
+11-Dec-2026 13:41:35.101 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [2.0.17] using APR version [1.7.6].
+11-Dec-2026 13:41:35.116 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.5.9 29 Sep 2026]
+11-Dec-2026 13:41:35.774 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:41:35.812 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [1099] milliseconds
+11-Dec-2026 13:41:35.917 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+11-Dec-2026 13:41:35.917 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/10.1.62]
+11-Dec-2026 13:41:35.944 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\conf\Catalina\localhost\agrimarket-backend.xml]
+11-Dec-2026 13:41:37.527 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
+11-Dec-2026 13:41:37.653 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deployment of deployment descriptor [C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\conf\Catalina\localhost\agrimarket-backend.xml] has finished in [1,698] ms
+11-Dec-2026 13:41:37.666 INFO [main] org.apache.coyote.AbstractProtocol.start Starting ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:41:37.781 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [1964] milliseconds
+11-Dec-2026 13:45:39.121 INFO [Thread-1] org.apache.coyote.AbstractProtocol.pause Pausing ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:45:39.140 INFO [Thread-1] org.apache.catalina.core.StandardService.stopInternal Stopping service [Catalina]
+11-Dec-2026 13:45:39.159 INFO [Thread-1] org.apache.coyote.AbstractProtocol.stop Stopping ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:45:39.166 INFO [Thread-1] org.apache.coyote.AbstractProtocol.destroy Destroying ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:45:44.646 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version name:   Apache Tomcat/10.1.62
+11-Dec-2026 13:45:44.652 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server built:          Nov 10 2026 14:07:24 UTC
+11-Dec-2026 13:45:44.652 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Server version number: 10.1.62.0
+11-Dec-2026 13:45:44.653 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Name:               Windows 11
+11-Dec-2026 13:45:44.653 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log OS Version:            10.0
+11-Dec-2026 13:45:44.653 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Architecture:          amd64
+11-Dec-2026 13:45:44.654 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Java Home:             C:\Users\Green Arrow\.jdks\temurin-25.0.4.1
+11-Dec-2026 13:45:44.654 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Version:           25.0.4.1+1-LTS
+11-Dec-2026 13:45:44.654 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log JVM Vendor:            Eclipse Adoptium
+11-Dec-2026 13:45:44.655 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_BASE:         C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend
+11-Dec-2026 13:45:44.655 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log CATALINA_HOME:         C:\Users\Green Arrow\Downloads\apache-tomcat-10.1.62-windows-x64\apache-tomcat-10.1.62
+11-Dec-2026 13:45:44.675 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.lang=ALL-UNNAMED
+11-Dec-2026 13:45:44.675 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.io=ALL-UNNAMED
+11-Dec-2026 13:45:44.675 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util=ALL-UNNAMED
+11-Dec-2026 13:45:44.675 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+11-Dec-2026 13:45:44.675 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: --add-opens=java.rmi/sun.rmi.transport=ALL-UNNAMED
+11-Dec-2026 13:45:44.675 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.home=C:\Users\Green Arrow\Downloads\apache-tomcat-10.1.62-windows-x64\apache-tomcat-10.1.62
+11-Dec-2026 13:45:44.675 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dcatalina.base=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend
+11-Dec-2026 13:45:44.677 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.io.tmpdir=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\temp
+11-Dec-2026 13:45:44.677 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.config.file=C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\conf\logging.properties
+11-Dec-2026 13:45:44.677 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Djava.util.logging.manager=org.apache.juli.ClassLoaderLogManager
+11-Dec-2026 13:45:44.677 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -javaagent:C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.3\lib\idea_rt.jar=62259
+11-Dec-2026 13:45:44.677 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dfile.encoding=UTF-8
+11-Dec-2026 13:45:44.678 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.stdout.encoding=UTF-8
+11-Dec-2026 13:45:44.678 INFO [main] org.apache.catalina.startup.VersionLoggerListener.log Command line argument: -Dsun.stderr.encoding=UTF-8
+11-Dec-2026 13:45:44.684 INFO [main] org.apache.catalina.core.AprLifecycleListener.lifecycleEvent Loaded Apache Tomcat Native library [2.0.17] using APR version [1.7.6].
+11-Dec-2026 13:45:44.703 INFO [main] org.apache.catalina.core.AprLifecycleListener.initializeSSL OpenSSL successfully initialized [OpenSSL 3.5.9 29 Sep 2026]
+11-Dec-2026 13:45:45.390 INFO [main] org.apache.coyote.AbstractProtocol.init Initializing ProtocolHandler ["http-nio-8080"]
+11-Dec-2026 13:45:45.424 INFO [main] org.apache.catalina.startup.Catalina.load Server initialization in [1208] milliseconds
+11-Dec-2026 13:45:45.527 INFO [main] org.apache.catalina.core.StandardService.startInternal Starting service [Catalina]
+11-Dec-2026 13:45:45.528 INFO [main] org.apache.catalina.core.StandardEngine.startInternal Starting Servlet engine: [Apache Tomcat/10.1.62]
+11-Dec-2026 13:45:45.554 INFO [main] org.apache.catalina.startup.HostConfig.deployDescriptor Deploying deployment descriptor [C:\Users\Green Arrow\Desktop\agrimarket\agrimarket-backend\conf\Catalina\localhost\agrimarket-backend.xml]
+11-Dec-2026 13:45:47.279 INFO [main] org.apache.jasper.servlet.TldScanner.scanJars At least one JAR was scanned for TLDs yet contained no TLDs. Enable debug logging for this logger for a complete list of JARs that were scanned but no TLDs were found in them. Skipping unneeded JARs during scanning can improve startup time and JSP compilation time.
