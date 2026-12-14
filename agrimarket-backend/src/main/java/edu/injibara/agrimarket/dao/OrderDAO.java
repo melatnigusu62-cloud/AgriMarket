@@ -85,11 +85,52 @@ public class OrderDAO {
     }
 
     public boolean updateStatus(long orderId, String newStatus) throws SQLException {
-        try (Connection conn = DatabaseConfig.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement("UPDATE orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE order_id = ?")) {
-            ps.setString(1, newStatus.toUpperCase());
-            ps.setLong(2, orderId);
-            return ps.executeUpdate() > 0;
+        String target = newStatus.trim().toUpperCase();
+        try (Connection conn = DatabaseConfig.getInstance().getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                String currentStatus;
+                long productId;
+                int qty;
+                try (PreparedStatement sel = conn.prepareStatement(
+                        "SELECT status, product_id, quantity FROM orders WHERE order_id = ? FOR UPDATE")) {
+                    sel.setLong(1, orderId);
+                    try (ResultSet rs = sel.executeQuery()) {
+                        if (!rs.next()) return false;
+                        currentStatus = rs.getString("status");
+                        productId = rs.getLong("product_id");
+                        qty = rs.getInt("quantity");
+                    }
+                }
+
+                boolean isReturningStock = "CANCELLED".equals(target) || "REJECTED".equals(target);
+                if ("COMPLETED".equals(currentStatus) && isReturningStock) {
+                    throw new IllegalArgumentException("Completed orders cannot be cancelled.");
+                }
+                boolean wasActive = "PENDING".equals(currentStatus) || "ACCEPTED".equals(currentStatus);
+                if (wasActive && isReturningStock) {
+                    try (PreparedStatement restore = conn.prepareStatement(
+                            "UPDATE products SET quantity = quantity + ?, updated_at = CURRENT_TIMESTAMP WHERE product_id = ?")) {
+                        restore.setInt(1, qty);
+                        restore.setLong(2, productId);
+                        restore.executeUpdate();
+                    }
+                }
+
+                try (PreparedStatement upd = conn.prepareStatement(
+                        "UPDATE orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE order_id = ?")) {
+                    upd.setString(1, target);
+                    upd.setLong(2, orderId);
+                    upd.executeUpdate();
+                }
+                conn.commit();
+                return true;
+            } catch (Exception ex) {
+                conn.rollback();
+                throw ex;
+            } finally {
+                conn.setAutoCommit(true);
+            }
         }
     }
 

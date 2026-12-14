@@ -90,12 +90,22 @@ public class OrderServlet extends BaseJsonServlet {
         try {
             boolean ok = orderDAO.updateStatus(body.orderId, body.status);
             Order order = orderDAO.findById(body.orderId);
-            notificationDAO.create(
-                    order.getBuyerId(),
-                    order.getOrderId(),
-                    "Your order #" + order.getOrderId() + " (" + order.getProductName() + ") is now " + body.status.toUpperCase(),
-                    "TCP"
-            );
+            String statusUpper = body.status.trim().toUpperCase();
+            if ("CANCELLED".equals(statusUpper)) {
+                notificationDAO.create(
+                        order.getSellerId(),
+                        order.getOrderId(),
+                        "Buyer cancelled order #" + order.getOrderId() + " (" + order.getProductName() + "). Stock restored.",
+                        "TCP"
+                );
+            } else {
+                notificationDAO.create(
+                        order.getBuyerId(),
+                        order.getOrderId(),
+                        "Your order #" + order.getOrderId() + " (" + order.getProductName() + ") is now " + statusUpper,
+                        "TCP"
+                );
+            }
             if (!ok) { writeError(resp, HttpServletResponse.SC_NOT_FOUND, "Order not found."); return; }
             boolean tcpSent = TCPOrderNotifier.notifyOrderEvent("localhost", OrderNotificationTCPServer.PORT,
                     "ORDER_STATUS_UPDATED|orderId=" + body.orderId + "|status=" + body.status.toUpperCase());

@@ -1,5 +1,5 @@
 export type UserRole = 'ADMIN' | 'SELLER' | 'BUYER';
-export type OrderStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED';
+export type OrderStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
 
 export interface User {
   userId: number;

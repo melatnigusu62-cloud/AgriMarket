@@ -1,28 +1,14 @@
-# Java backend
-*.class
+# Java / Maven / IntelliJ
 target/
-build/
-out/
-
-# IntelliJ
 .idea/
 *.iml
+*.war
 
-# React frontend
+# Node / React / Vite
 node_modules/
 dist/
-
-# Environment variables and secrets
 .env
-.env.*
-!.env.example
 
-# VS Code
-.vscode/
-
-# Logs
-*.log
-
-# Operating system
+# OS
 .DS_Store
 Thumbs.db

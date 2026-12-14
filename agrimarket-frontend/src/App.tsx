@@ -449,27 +449,27 @@ export default function App() {
               </div>
             </section>
 
-            <section className="card">
-              <h3>Recent Orders</h3>
-              {orders.length === 0 ? (
-                <p style={{ color: 'var(--muted)' }}>No orders yet. Visit the Marketplace to get started.</p>
-              ) : (
-                <table>
-                  <thead><tr><th>Order</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
-                  <tbody>
-                    {orders.slice(0, 5).map((o) => (
-                      <tr key={o.orderId}>
-                        <td>#{o.orderId}</td>
-                        <td>{o.productName}</td>
-                        <td>{o.quantity}</td>
-                        <td>{o.totalPrice} ETB</td>
-                        <td><span className={`badge status-${o.status}`}>{o.status}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </section>
+                     <section className="card">
+           <h3>Recent Orders</h3>
+           {orders.length === 0 ? (
+             <p style={{ color: 'var(--muted)' }}>No orders yet. Visit the Marketplace to get started.</p>
+           ) : (
+             <table>
+               <thead><tr><th>Order</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+               <tbody>
+                 {orders.slice(0, 5).map((o) => (
+                   <tr key={o.orderId}>
+                     <td>#{o.orderId}</td>
+                     <td>{o.productName}</td>
+                     <td>{o.quantity}</td>
+                     <td>{o.totalPrice} ETB</td>
+                     <td><span className={`badge status-${o.status}`}>{o.status}</span></td>
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
+           )}
+         </section>
           </>
         )}
 
@@ -570,36 +570,41 @@ export default function App() {
           </>
         )}
 
-        {page === 'orders' && (
-          <section className="card">
-            <h2>{user.role === 'SELLER' ? 'Incoming Purchase Requests' : 'Order History & Tracking'}</h2>
-            <table>
-              <thead><tr><th>ID</th><th>Product</th><th>Buyer</th><th>Qty</th><th>Total (ETB)</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody>
-                {orders.map((o) => (
-                  <tr key={o.orderId}>
-                    <td>#{o.orderId}</td>
-                    <td>{o.productName}</td>
-                    <td>{o.buyerName}</td>
-                    <td>{o.quantity}</td>
-                    <td>{o.totalPrice}</td>
-                    <td style={{ color: 'var(--muted)' }}>{o.notes || '—'}</td>
-                    <td><span className={`badge status-${o.status}`}>{o.status}</span></td>
-                    <td>
-                      {user.role === 'SELLER' && (
-                        <div className="row-actions">
-                          <button className="btn" onClick={() => handleStatusChange(o.orderId, 'ACCEPTED')}>Accept</button>
-                          <button className="btn warn" onClick={() => handleStatusChange(o.orderId, 'COMPLETED')}>Complete</button>
-                          <button className="btn danger" onClick={() => handleStatusChange(o.orderId, 'REJECTED')}>Reject</button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
+             {page === 'orders' && (
+       <section className="card">
+         <h2>{user.role === 'SELLER' ? 'Incoming Purchase Requests' : 'Order History & Tracking'}</h2>
+         <table>
+           <thead><tr><th>ID</th><th>Product</th><th>Buyer</th><th>Qty</th><th>Total (ETB)</th><th>Notes</th><th>Status</th><th>Actions</th></tr></thead>
+           <tbody>
+             {orders.map((o) => (
+               <tr key={o.orderId}>
+                 <td>#{o.orderId}</td>
+                 <td>{o.productName}</td>
+                 <td>{o.buyerName}</td>
+                 <td>{o.quantity}</td>
+                 <td>{o.totalPrice}</td>
+                 <td style={{ color: 'var(--muted)' }}>{o.notes || '—'}</td>
+                 <td><span className={`badge status-${o.status}`}>{o.status}</span></td>
+                 <td>
+                   {user.role === 'SELLER' && o.status !== 'CANCELLED' && (
+                     <div className="row-actions">
+                       <button className="btn" onClick={() => handleStatusChange(o.orderId, 'ACCEPTED')}>Accept</button>
+                       <button className="btn warn" onClick={() => handleStatusChange(o.orderId, 'COMPLETED')}>Complete</button>
+                       <button className="btn danger" onClick={() => handleStatusChange(o.orderId, 'REJECTED')}>Reject</button>
+                     </div>
+                   )}
+                   {user.role === 'BUYER' && o.status === 'PENDING' && (
+                     <button className="btn danger" onClick={() => handleStatusChange(o.orderId, 'CANCELLED')}>
+                       Cancel Order
+                     </button>
+                   )}
+                 </td>
+               </tr>
+             ))}
+           </tbody>
+         </table>
+       </section>
+     )}
 
         {page === 'notifications' && (
           <section className="card">
